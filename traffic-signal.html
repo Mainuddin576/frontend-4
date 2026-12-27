@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traffic signal checker</title>
+<meta name="claude:search" content="A traffic signal checker: enter a timer value and see which light is lit. A small road-signal demo with a countdown button.">
+<style>
+:root{box-sizing:border-box;--bg:#dfe7ec;--fg:#14232e;--box:#1f2d36;--field:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a22;--fg:#e8eef2;--box:#26363f;--field:#1b2831;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a22;--fg:#e8eef2;--box:#26363f;--field:#1b2831;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:340px;margin:auto;padding:24px 16px;text-align:center}
+h1{font-size:1.4rem}
+.box{width:130px;margin:auto;padding:16px;border-radius:24px;background:var(--box)}
+.lamp{width:98px;height:98px;border-radius:50%;margin:8px 0;opacity:.18}
+#Red{background:#ff4438}#Orange{background:#ffa31a}#Green{background:#22d36b}
+.lamp.on{opacity:1;box-shadow:0 0 28px currentColor}
+#Red{color:#ff4438}#Orange{color:#ffa31a}#Green{color:#22d36b}
+output{display:block;font-size:2rem;font-weight:700;margin:12px}
+input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--fg);background:var(--field);color:var(--fg)}
+input[type=number]{width:110px}
+input[type=range]{width:100%;padding:0;border:0;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Traffic signal checker</h1>
+<div class="box" aria-hidden="true"><div class="lamp" id="Red"></div><div class="lamp" id="Orange"></div><div class="lamp" id="Green"></div></div>
+<output id="out" aria-live="polite"></output>
+<label>Timer (seconds) <input id="num" type="number" min="0" max="1000" step="1" value="60"></label>
+<input id="range" type="range" min="0" max="120" value="60" aria-label="Timer slider">
+<p><button id="run">Start countdown</button></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let id=null;
+const signal=t=>t===0?"Green":t===30?"Orange":t>30&&t<=90?"Red":"Invalid";
+function show(t){
+  const s=$("num").value===""&&t===null?"Invalid":signal(t);
+  $("out").textContent=s;
+  ["Red","Orange","Green"].forEach(c=>$(c).classList.toggle("on",c===s));
+}
+function set(t){$("num").value=t;$("range").value=t;show(t)}
+function stop(){clearInterval(id);id=null;$("run").textContent="Start countdown"}
+$("num").oninput=e=>{stop();const v=e.target.value;$("range").value=v;show(v===""?null:Number(v))};
+$("range").oninput=e=>{stop();set(Number(e.target.value))};
+$("run").onclick=()=>{
+  if(id)return stop();
+  let t=Math.floor(Number($("num").value));
+  if(!(t>0&&t<=1000))t=90;
+  set(t);$("run").textContent="Stop countdown";
+  id=setInterval(()=>{set(--t);if(t<=0)stop()},200);
+};
+show(60);
+</script>
+</body>
+</html>
